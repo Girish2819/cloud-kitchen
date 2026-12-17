@@ -1,148 +1,319 @@
 import {
+    lazy,
+    Suspense,
+} from "react";
+
+import {
     Routes,
     Route,
     Navigate,
+    Outlet,
+     useLocation,
 } from "react-router-dom";
+
+import { LoaderCircle } from "lucide-react";
+
+
+// ===============================
+// ROUTE PROTECTION
+// ===============================
 
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import PublicRoute from "./PublicRoute.jsx";
+
+
+// ===============================
+// LAYOUTS
+// ===============================
 
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import CustomerLayout from "../layouts/CustomerLayout.jsx";
 import AdminLayout from "../layouts/AdminLayout.jsx";
 
-import Login from "../pages/auth/Login.jsx";
-import Register from "../pages/auth/Register.jsx";
 
-import Home from "../pages/customer/Home.jsx";
-import Menu from "../pages/customer/Menu.jsx";
-import FoodDetails from "../pages/customer/FoodDetails.jsx";
-import Cart from "../pages/customer/Cart.jsx";
-import Addresses from "../pages/customer/Addresses.jsx";
-import Checkout from "../pages/customer/Checkout.jsx";
-import OrderSuccess from "../pages/customer/OrderSuccess.jsx";
-import Orders from "../pages/customer/Orders.jsx";
-import OrderDetails from "../pages/customer/OrderDetails.jsx";
-import Payments from "../pages/customer/Payments.jsx";
-import Profile from "../pages/customer/Profile.jsx";
-import MenuItems from "../pages/admin/MenuItems.jsx";
-import Dashboard from "../pages/admin/Dashboard.jsx";
-import Categories from "../pages/admin/Categories.jsx";
-import NotFound from "../pages/NotFound.jsx";
-import AdminOrders from "../pages/admin/Orders.jsx";
-import AdminOrderDetails from "../pages/admin/OrderDetails.jsx";
+// ===============================
+// AUTHENTICATION PAGES
+// ===============================
 
-// Temporary placeholder for upcoming admin pages.
+const Login = lazy(
+    () => import("../pages/auth/Login.jsx")
+);
 
-function AdminPlaceholder({ title }) {
+const Register = lazy(
+    () => import("../pages/auth/Register.jsx")
+);
+
+
+// ===============================
+// CUSTOMER PAGES
+// ===============================
+
+const Home = lazy(
+    () => import("../pages/customer/Home.jsx")
+);
+
+const Menu = lazy(
+    () => import("../pages/customer/Menu.jsx")
+);
+
+const FoodDetails = lazy(
+    () => import("../pages/customer/FoodDetails.jsx")
+);
+
+const Cart = lazy(
+    () => import("../pages/customer/Cart.jsx")
+);
+
+const Addresses = lazy(
+    () => import("../pages/customer/Addresses.jsx")
+);
+
+const Checkout = lazy(
+    () => import("../pages/customer/Checkout.jsx")
+);
+
+const OrderSuccess = lazy(
+    () => import("../pages/customer/OrderSuccess.jsx")
+);
+
+const Orders = lazy(
+    () => import("../pages/customer/Orders.jsx")
+);
+
+const OrderDetails = lazy(
+    () => import("../pages/customer/OrderDetails.jsx")
+);
+
+const Payments = lazy(
+    () => import("../pages/customer/Payments.jsx")
+);
+
+const Profile = lazy(
+    () => import("../pages/customer/Profile.jsx")
+);
+
+
+// ===============================
+// ADMIN PAGES
+// ===============================
+
+const Dashboard = lazy(
+    () => import("../pages/admin/Dashboard.jsx")
+);
+
+const Categories = lazy(
+    () => import("../pages/admin/Categories.jsx")
+);
+
+const MenuItems = lazy(
+    () => import("../pages/admin/MenuItems.jsx")
+);
+
+const AdminOrders = lazy(
+    () => import("../pages/admin/Orders.jsx")
+);
+
+const AdminOrderDetails = lazy(
+    () => import("../pages/admin/OrderDetails.jsx")
+);
+
+const AdminPayments = lazy(
+    () => import("../pages/admin/Payments.jsx")
+);
+
+
+// ===============================
+// NOT FOUND PAGE
+// ===============================
+
+const NotFound = lazy(
+    () => import("../pages/NotFound.jsx")
+);
+
+
+// ===============================
+// PAGE LOADING COMPONENT
+// ===============================
+
+function PageLoader() {
 
     return (
-        <section className="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
 
-            <h1 className="text-2xl font-bold text-gray-900">
+        <div
+            role="status"
+            aria-live="polite"
+            className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-8"
+        >
 
-                {title}
+            <div className="rounded-full bg-orange-50 p-5">
 
-            </h1>
+                <LoaderCircle
+                    size={36}
+                    className="animate-spin text-orange-500"
+                />
 
-            <p className="mt-3 text-gray-500">
+            </div>
 
-                This module will be implemented in the upcoming phase.
+            <p className="text-sm font-medium text-gray-600">
+
+                Loading page...
 
             </p>
 
-        </section>
+        </div>
+
     );
+
 }
+
+
+// ===============================
+// SUSPENSE ROUTE BOUNDARY
+// ===============================
+import ErrorBoundary from "../components/common/ErrorBoundary.jsx";
+function LazyPageOutlet() {
+
+    const location = useLocation();
+
+    return (
+
+        <ErrorBoundary key={location.pathname}>
+
+            <Suspense fallback={<PageLoader />}>
+
+                <Outlet />
+
+            </Suspense>
+
+        </ErrorBoundary>
+
+    );
+
+}
+
+// ===============================
+// APPLICATION ROUTES
+// ===============================
 
 export default function AppRoutes() {
 
     return (
+
         <Routes>
 
-            {/* Customer website */}
+            {/* =========================
+                CUSTOMER WEBSITE
+            ========================= */}
 
             <Route element={<CustomerLayout />}>
 
-                <Route path="/" element={<Home />} />
+                <Route element={<LazyPageOutlet />}>
 
-                <Route path="/menu" element={<Menu />} />
+                    {/* Public customer pages */}
 
-                <Route
-                    path="/menu/:id"
-                    element={<FoodDetails />}
-                />
+                    <Route
+                        path="/"
+                        element={<Home />}
+                    />
 
-                <Route
-                    element={
-                        <ProtectedRoute
-                            allowedRoles={["customer"]}
+                    <Route
+                        path="/menu"
+                        element={<Menu />}
+                    />
+
+                    <Route
+                        path="/menu/:id"
+                        element={<FoodDetails />}
+                    />
+
+
+                    {/* Protected customer pages */}
+
+                    <Route
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["customer"]}
+                            />
+                        }
+                    >
+
+                        <Route
+                            path="/cart"
+                            element={<Cart />}
                         />
-                    }
-                >
 
-                    <Route path="/cart" element={<Cart />} />
+                        <Route
+                            path="/addresses"
+                            element={<Addresses />}
+                        />
 
-                    <Route
-                        path="/addresses"
-                        element={<Addresses />}
-                    />
+                        <Route
+                            path="/checkout"
+                            element={<Checkout />}
+                        />
 
-                    <Route
-                        path="/checkout"
-                        element={<Checkout />}
-                    />
+                        <Route
+                            path="/order-success/:id"
+                            element={<OrderSuccess />}
+                        />
 
-                    <Route
-                        path="/order-success/:id"
-                        element={<OrderSuccess />}
-                    />
+                        <Route
+                            path="/orders"
+                            element={<Orders />}
+                        />
 
-                    <Route
-                        path="/orders"
-                        element={<Orders />}
-                    />
+                        <Route
+                            path="/orders/:id"
+                            element={<OrderDetails />}
+                        />
 
-                    <Route
-                        path="/orders/:id"
-                        element={<OrderDetails />}
-                    />
+                        <Route
+                            path="/payments"
+                            element={<Payments />}
+                        />
 
-                    <Route
-                        path="/payments"
-                        element={<Payments />}
-                    />
+                        <Route
+                            path="/profile"
+                            element={<Profile />}
+                        />
 
-                    <Route
-                        path="/profile"
-                        element={<Profile />}
-                    />
+                    </Route>
 
                 </Route>
 
             </Route>
 
-            {/* Authentication */}
+
+            {/* =========================
+                AUTHENTICATION ROUTES
+            ========================= */}
 
             <Route element={<PublicRoute />}>
 
                 <Route element={<AuthLayout />}>
 
-                    <Route
-                        path="/login"
-                        element={<Login />}
-                    />
+                    <Route element={<LazyPageOutlet />}>
 
-                    <Route
-                        path="/register"
-                        element={<Register />}
-                    />
+                        <Route
+                            path="/login"
+                            element={<Login />}
+                        />
+
+                        <Route
+                            path="/register"
+                            element={<Register />}
+                        />
+
+                    </Route>
 
                 </Route>
 
             </Route>
 
-            {/* Protected admin routes */}
+
+            {/* =========================
+                PROTECTED ADMIN ROUTES
+            ========================= */}
 
             <Route
                 element={
@@ -157,65 +328,75 @@ export default function AppRoutes() {
                     element={<AdminLayout />}
                 >
 
-                    <Route
-                        index
-                        element={
-                            <Navigate
-                                to="/admin/dashboard"
-                                replace
-                            />
-                        }
-                    />
+                    <Route element={<LazyPageOutlet />}>
 
-                    <Route
-                        path="dashboard"
-                        element={<Dashboard />}
-                    />
+                        <Route
+                            index
+                            element={
+                                <Navigate
+                                    to="/admin/dashboard"
+                                    replace
+                                />
+                            }
+                        />
 
-                   <Route
-    path="categories"
-    element={<Categories />}
-/>
+                        <Route
+                            path="dashboard"
+                            element={<Dashboard />}
+                        />
 
-                   <Route
-    path="menu-items"
-    element={<MenuItems />}
-/>
+                        <Route
+                            path="categories"
+                            element={<Categories />}
+                        />
 
-                    <Route
-    path="orders"
-    element={<AdminOrders />}
-/>
- <Route
-    path="orders/:id"
-    element={<AdminOrderDetails />}
-/>
+                        <Route
+                            path="menu-items"
+                            element={<MenuItems />}
+                        />
 
-                    <Route
-                        path="payments"
-                        element={
-                            <AdminPlaceholder
-                                title="Payment Management"
-                            />
-                        }
-                    />
+                        <Route
+                            path="orders"
+                            element={<AdminOrders />}
+                        />
 
-                    <Route
-                        path="*"
-                        element={<NotFound />}
-                    />
+                        <Route
+                            path="orders/:id"
+                            element={<AdminOrderDetails />}
+                        />
+
+                        <Route
+                            path="payments"
+                            element={<AdminPayments />}
+                        />
+
+                        <Route
+                            path="*"
+                            element={<NotFound />}
+                        />
+
+                    </Route>
 
                 </Route>
 
             </Route>
 
-            {/* Not found */}
 
-            <Route
-                path="*"
-                element={<NotFound />}
-            />
+            {/* =========================
+                GLOBAL NOT FOUND
+            ========================= */}
+
+            <Route element={<LazyPageOutlet />}>
+
+                <Route
+                    path="*"
+                    element={<NotFound />}
+                />
+
+            </Route>
 
         </Routes>
+
     );
+
 }

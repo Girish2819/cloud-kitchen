@@ -15,6 +15,7 @@ import validate
 import {
     paymentIdValidator,
     orderIdValidator,
+    adminPaymentQueryValidator,
 } from "../validators/payment.validator.js";
 
 
@@ -28,6 +29,16 @@ router.use(authenticate);
 // ===============================
 // ADMIN ROUTES
 // ===============================
+
+
+// Get all payments with filters and pagination
+router.get(
+    "/admin",
+    authorize("admin"),
+    adminPaymentQueryValidator,
+    validate,
+    paymentController.getAdminPayments
+);
 
 
 // Get payment details

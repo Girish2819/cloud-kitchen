@@ -1,6 +1,11 @@
 import pool from "../config/db.js";
 
 import * as paymentModel from "../models/payment.model.js";
+export async function getAdminPayments(filters = {}) {
+
+    return paymentModel.findAllPayments(filters);
+
+}
 import * as orderModel from "../models/order.model.js";
 
 import AppError from "../utils/AppError.js";

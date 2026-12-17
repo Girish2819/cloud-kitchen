@@ -15,26 +15,41 @@ import validate from "../middleware/validate.middleware.js";
 import authenticate from "../middleware/auth.middleware.js";
 import authorize from "../middleware/role.middleware.js";
 
+import {
+    loginLimiter,
+    registerLimiter,
+} from "../middleware/rateLimit.middleware.js";
+
+
 const router = express.Router();
 
 
-// Public routes
+// ===============================
+// PUBLIC ROUTES
+// ===============================
+
 router.post(
     "/register",
+    registerLimiter,
     registerValidator,
     validate,
     register
 );
 
+
 router.post(
     "/login",
+    loginLimiter,
     loginValidator,
     validate,
     login
 );
 
 
-// Protected route
+// ===============================
+// PROTECTED ROUTES
+// ===============================
+
 router.get(
     "/me",
     authenticate,
@@ -42,12 +57,16 @@ router.get(
 );
 
 
-// Admin-only test route
+// ===============================
+// ADMIN-ONLY TEST ROUTE
+// ===============================
+
 router.get(
     "/admin/test",
     authenticate,
     authorize("admin"),
     (req, res) => {
+
         res.status(200).json({
             success: true,
             message: "Welcome to the admin area",
@@ -55,7 +74,9 @@ router.get(
                 user: req.user,
             },
         });
+
     }
 );
+
 
 export default router;

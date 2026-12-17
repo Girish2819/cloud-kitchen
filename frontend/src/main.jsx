@@ -12,7 +12,10 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 
 import { CartProvider } from "./context/CartContext.jsx";
 
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+
 import "./index.css";
+
 
 ReactDOM.createRoot(
     document.getElementById("root")
@@ -20,26 +23,30 @@ ReactDOM.createRoot(
 
     <React.StrictMode>
 
-        <BrowserRouter>
+        <ErrorBoundary>
 
-            <AuthProvider>
+            <BrowserRouter>
 
-                <CartProvider>
+                <AuthProvider>
 
-                    <App />
+                    <CartProvider>
 
-                    <Toaster
-                        position="top-right"
-                        toastOptions={{
-                            duration: 3000,
-                        }}
-                    />
+                        <App />
 
-                </CartProvider>
+                        <Toaster
+                            position="top-right"
+                            toastOptions={{
+                                duration: 3000,
+                            }}
+                        />
 
-            </AuthProvider>
+                    </CartProvider>
 
-        </BrowserRouter>
+                </AuthProvider>
+
+            </BrowserRouter>
+
+        </ErrorBoundary>
 
     </React.StrictMode>
 

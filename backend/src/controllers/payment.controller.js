@@ -2,8 +2,33 @@ import * as paymentService
     from "../services/payment.service.js";
 
 import asyncHandler from "../utils/asyncHandler.js";
+import { matchedData } from "express-validator";
+export const getAdminPayments = asyncHandler(
+    async (req, res) => {
 
+        const filters = matchedData(req, {
+            locations: ["query"],
+        });
 
+        const result =
+            await paymentService.getAdminPayments(
+                filters
+            );
+
+        res.status(200).json({
+
+            success: true,
+
+            message: "Payments fetched successfully",
+
+            data: result.payments,
+
+            pagination: result.pagination,
+
+        });
+
+    }
+);
 // 1. Get customer payment history
 export const getCustomerPayments = asyncHandler(
     async (req, res) => {
