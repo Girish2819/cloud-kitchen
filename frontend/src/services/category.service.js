@@ -1,63 +1,91 @@
 import api from "../config/api.js";
 
+// ==============================
+// Public Category APIs
+// ==============================
 
-// Get all active categories
 export const getCategories = async () => {
-    const response = await api.get("/categories");
+
+    const response = await api.get(
+        "/categories"
+    );
 
     return response.data.data;
 };
 
-
-// Get category by ID
 export const getCategoryById = async (id) => {
-    const response = await api.get(`/categories/${id}`);
+
+    const response = await api.get(
+        `/categories/${id}`
+    );
 
     return response.data.data;
 };
 
+// ==============================
+// Admin Category APIs
+// ==============================
 
-// Admin: Get all categories
 export const getAdminCategories = async () => {
-    const response = await api.get("/categories/admin");
+
+    const response = await api.get(
+        "/categories/admin"
+    );
 
     return response.data.data;
 };
 
+// Create category
 
-// Admin: Create category
-export const createCategory = async (data) => {
-    const response = await api.post("/categories", data);
+export const createCategory = async (categoryData) => {
+
+    const response = await api.post(
+        "/categories",
+        categoryData
+    );
 
     return response.data.data;
 };
 
+// Update category
 
-// Admin: Update category
-export const updateCategory = async (id, data) => {
+export const updateCategory = async (
+    id,
+    categoryData
+) => {
+
     const response = await api.patch(
         `/categories/${id}`,
-        data
+        categoryData
     );
 
     return response.data.data;
 };
 
+// Activate or deactivate category
 
-// Admin: Update category status
-export const updateCategoryStatus = async (id, isActive) => {
+export const updateCategoryStatus = async (
+    id,
+    isActive
+) => {
+
     const response = await api.patch(
         `/categories/${id}/status`,
-        { isActive }
+        {
+            isActive,
+        }
     );
 
     return response.data.data;
 };
 
+// Delete category
 
-// Admin: Delete category
 export const deleteCategory = async (id) => {
-    const response = await api.delete(`/categories/${id}`);
+
+    const response = await api.delete(
+        `/categories/${id}`
+    );
 
     return response.data;
 };

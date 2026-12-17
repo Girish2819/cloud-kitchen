@@ -1,9 +1,11 @@
 import api from "../config/api.js";
 
+// ==============================
+// Normalize menu list response
+// ==============================
 
-// Normalize paginated menu responses
-const normalizeMenuResponse = (response) => {
-    const payload = response.data;
+function normalizeMenuResponse(payload) {
+
     const data = payload.data;
 
     return {
@@ -16,68 +18,86 @@ const normalizeMenuResponse = (response) => {
             data?.pagination ||
             null,
     };
-};
+}
 
+// ==============================
+// Public menu APIs
+// ==============================
 
-// Get available menu items
 export const getMenuItems = async (params = {}) => {
-    const response = await api.get("/menu", {
-        params,
-    });
 
-    return normalizeMenuResponse(response);
+    const response = await api.get(
+        "/menu",
+        { params }
+    );
+
+    return normalizeMenuResponse(response.data);
 };
 
-
-// Get featured menu items
 export const getFeaturedMenuItems = async (params = {}) => {
-    const response = await api.get("/menu/featured", {
-        params,
-    });
 
-    return normalizeMenuResponse(response);
+    const response = await api.get(
+        "/menu/featured",
+        { params }
+    );
+
+    return normalizeMenuResponse(response.data);
 };
 
-
-// Get individual menu item
 export const getMenuItemById = async (id) => {
-    const response = await api.get(`/menu/${id}`);
+
+    const response = await api.get(
+        `/menu/${id}`
+    );
 
     return response.data.data;
 };
 
+// ==============================
+// Admin menu APIs
+// ==============================
 
-// Admin: Get all menu items
 export const getAdminMenuItems = async (params = {}) => {
-    const response = await api.get("/menu/admin", {
-        params,
-    });
 
-    return normalizeMenuResponse(response);
+    const response = await api.get(
+        "/menu/admin",
+        { params }
+    );
+
+    return normalizeMenuResponse(response.data);
 };
 
+// Create food item
 
-// Admin: Create menu item
-export const createMenuItem = async (data) => {
-    const response = await api.post("/menu", data);
+export const createMenuItem = async (menuData) => {
+
+    const response = await api.post(
+        "/menu",
+        menuData
+    );
 
     return response.data.data;
 };
 
+// Update food item
 
-// Admin: Update menu item
-export const updateMenuItem = async (id, data) => {
-    const response = await api.patch(`/menu/${id}`, data);
+export const updateMenuItem = async (id, menuData) => {
+
+    const response = await api.patch(
+        `/menu/${id}`,
+        menuData
+    );
 
     return response.data.data;
 };
 
+// Update availability
 
-// Admin: Update availability
 export const updateMenuItemAvailability = async (
     id,
     isAvailable
 ) => {
+
     const response = await api.patch(
         `/menu/${id}/availability`,
         { isAvailable }
@@ -86,12 +106,13 @@ export const updateMenuItemAvailability = async (
     return response.data.data;
 };
 
+// Update featured status
 
-// Admin: Update featured status
 export const updateMenuItemFeatured = async (
     id,
     isFeatured
 ) => {
+
     const response = await api.patch(
         `/menu/${id}/featured`,
         { isFeatured }
@@ -100,10 +121,13 @@ export const updateMenuItemFeatured = async (
     return response.data.data;
 };
 
+// Delete food item
 
-// Admin: Delete menu item
 export const deleteMenuItem = async (id) => {
-    const response = await api.delete(`/menu/${id}`);
+
+    const response = await api.delete(
+        `/menu/${id}`
+    );
 
     return response.data;
 };
