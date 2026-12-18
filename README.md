@@ -77,6 +77,19 @@ GitHub Actions runs these checks on branch pushes and pull requests and uploads 
 
 In the **Actions** tab, open **CI and container release** for the pushed commit. The required CI jobs are **backend**, **frontend** and **containers**. The **release** job is skipped on branch and pull request runs. Coverage reports are available in the run's artifacts after a successful upload.
 
+## Published images
+
+Release [`v1.0.0`](https://github.com/Girish2819/cloud-kitchen-Backend-schema-design-/tree/v1.0.0) publishes the API and web images to GitHub Container Registry. The [release workflow](https://github.com/Girish2819/cloud-kitchen-Backend-schema-design-/actions/runs/50266257485) verified both images by version tag, commit tag, and digest.
+
+Use these immutable references for `API_IMAGE` and `WEB_IMAGE` when configuring a deployment.
+
+```dotenv
+API_IMAGE=ghcr.io/girish2819/cloud-kitchen-backend-schema-design--api@sha256:055c476d810bf429726b838a0c567e934e22f40a9b85813b552e3ef640ade7b6
+WEB_IMAGE=ghcr.io/girish2819/cloud-kitchen-backend-schema-design--web@sha256:baf758f16ed3ca5216bd9429ce9309ebb37cb49cd6afa55890b041a0bd5898ca
+```
+
+For restricted packages, authenticate the deployment host to GHCR with a credential that has package read access. See the [deployment runbook](docs/deployment.md) for the remaining configuration and startup steps.
+
 ## References
 
 - [API reference](docs/api.md)

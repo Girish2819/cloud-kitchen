@@ -38,3 +38,15 @@ The requested `CLOUD_KITCHEN_REVIEW.md` was absent from the workspace and the si
 - Both images built locally with Buildx digest metadata. Compose passed its HTTP smoke test and local HTTPS smoke test with the production overlay. The first GitHub-hosted run and GHCR publication remain unverified. A branch push or pull request can run CI without triggering the tag-gated release job.
 - The first hosted verification will use a regular branch push. The required jobs are `backend`, `frontend`, and `containers`. The hosted run and both LCOV uploads are the acceptance checks for activating CI.
 - In the [first hosted run](https://github.com/Girish2819/cloud-kitchen-Backend-schema-design-/actions/runs/50264339185), frontend and containers passed. The backend runner selected Node 24.22.3, which exited before running the suite because it lacked `--test-coverage-include-all`. The backend job now pins the locally verified Node 24.24.0. [Node.js CLI documentation](https://nodejs.org/download/release/v24.23.0/docs/api/cli.html#--test-coverage-include-all)
+
+## Continuous delivery v1.0.0
+
+- The annotated tag `v1.0.0` points to `48e44c16c0fac2752a68ec1c0c38c5a8ea3b8cfd`. The [release workflow](https://github.com/Girish2819/cloud-kitchen-Backend-schema-design-/actions/runs/50266257485) passed the backend, frontend, containers, and release jobs.
+- The release job authenticated with its repository-scoped GitHub token, published both images, and pulled each by the version tag, commit tag, and immutable digest. It confirmed that each image's OCI revision label matches the tagged commit.
+- The backend passed 416 tests with 91.04% line coverage and 80.28% branch coverage. The frontend passed 33 checks, including Vitest tests reporting 2.36% line coverage. Lint, the production build, Compose smoke tests, and both npm audits passed.
+- A redacted Git history scan found no credential matches. GitHub Dependabot alerts were disabled at release verification. Production deployment remains a separate operation.
+
+| Image | Verified digest |
+| --- | --- |
+| `ghcr.io/girish2819/cloud-kitchen-backend-schema-design--api:v1.0.0` | `sha256:055c476d810bf429726b838a0c567e934e22f40a9b85813b552e3ef640ade7b6` |
+| `ghcr.io/girish2819/cloud-kitchen-backend-schema-design--web:v1.0.0` | `sha256:baf758f16ed3ca5216bd9429ce9309ebb37cb49cd6afa55890b041a0bd5898ca` |
