@@ -137,7 +137,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Build and publish release images
+      - name: Build, publish, and verify release images
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
@@ -156,5 +156,15 @@ jobs:
               --label "org.opencontainers.image.revision=$COMMIT" \
               -t "$image:$RELEASE_TAG" -t "$image:$COMMIT" "$context"
             digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")
-            printf '%s@%s\n\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"
+            digest_ref="$image@$digest"
+            for tag in "$RELEASE_TAG" "$COMMIT"; do
+              docker pull "$image:$tag"
+              docker image inspect --format '{{json .RepoDigests}}' "$image:$tag" |
+                jq -e --arg ref "$digest_ref" 'index($ref) != null' >/dev/null
+            done
+            docker pull "$digest_ref"
+            revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$digest_ref")
+            test "$revision" = "$COMMIT"
+            printf 'Verified GHCR pull for %s\n' "$digest_ref"
+            printf '%s\n\n' "$digest_ref" >> "$GITHUB_STEP_SUMMARY"
           done
