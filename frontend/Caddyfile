@@ -1,0 +1,23 @@
+{$SITE_ADDRESS:http://localhost} {
+    encode zstd gzip
+
+    @api path /api /api/*
+    handle @api {
+        reverse_proxy api:5000
+    }
+
+    handle {
+        root * /srv
+        header {
+            -Server
+            X-Content-Type-Options nosniff
+            X-Frame-Options DENY
+            Referrer-Policy strict-origin-when-cross-origin
+            Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; font-src 'self' data:; connect-src 'self'"
+        }
+        try_files {path} /index.html
+        @index path /index.html
+        header @index Cache-Control "no-cache"
+        file_server
+    }
+}

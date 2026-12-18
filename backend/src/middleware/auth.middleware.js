@@ -3,8 +3,9 @@ import jwt from "jsonwebtoken";
 import { findUserById } from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
-
+import env from "../config/env.js";
 const authenticate = asyncHandler(async (req, res, next) => {
+    res.set("Cache-Control", "no-store");
     const authHeader = req.headers.authorization;
 
     // Check authorization header
@@ -28,7 +29,7 @@ const authenticate = asyncHandler(async (req, res, next) => {
     try {
         decoded = jwt.verify(
             token,
-            process.env.JWT_SECRET,
+            env.JWT_SECRET,
             {
                 algorithms: ["HS256"],
             }

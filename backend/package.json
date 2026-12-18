@@ -3,9 +3,26 @@
   "version": "1.0.0",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/*.test.js tests/security/*.test.js tests/unit/*.test.js",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "test:health": "NODE_ENV=test node --test tests/integration/health.test.js",
+    "test:auth": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/auth.test.js",
+    "test:categories": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/categories.test.js",
+    "test:menu": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/menu.test.js",
+    "test:addresses": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/addresses.test.js",
+    "test:cart": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/cart.test.js",
+    "test:orders": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/orders.test.js",
+    "test:payments": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/payments.test.js",
+    "test:dashboard": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/dashboard.test.js",
+    "test:concurrency": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/concurrency.test.js",
+    "test:transactions": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/transactions.test.js",
+    "test:checkout-rollback": "NODE_ENV=test node --test --test-concurrency=1 tests/integration/checkoutRollback.test.js",
+    "test:jwt": "NODE_ENV=test node --test --test-concurrency=1 tests/security/jwt.test.js",
+    "test:sql-security": "NODE_ENV=test node --test --test-concurrency=1 tests/security/sqlInjection.test.js",
+    "test:coverage": "mkdir -p coverage && NODE_ENV=test node --test --experimental-test-coverage --test-coverage-include='src/**/*.js' --test-coverage-include-all --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-concurrency=1 tests/integration/*.test.js tests/security/*.test.js tests/unit/*.test.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/migrate.js --seed"
   },
   "keywords": [],
   "author": "",
@@ -21,11 +38,14 @@
     "express-validator": "^7.3.2",
     "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
-    "morgan": "^1.12.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "3.1.11",
+    "supertest": "^7.3.2"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
 }

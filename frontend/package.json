@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node scripts/testCheckout.js && node scripts/testOrderTransitions.js && vitest run",
+    "test:coverage": "npm test -- --coverage --coverage.include='src/**/*.{js,jsx}' --coverage.reporter=text --coverage.reporter=lcov"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -21,13 +23,20 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/devtools": "^0.9.2",
     "@vitejs/devtools-rolldown": "^0.9.2",
     "@vitejs/devtools-vite": "^0.9.2",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "4.1.12",
+    "jsdom": "^29.1.1",
     "oxlint": "^1.97.0",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.13.0"
   }
 }

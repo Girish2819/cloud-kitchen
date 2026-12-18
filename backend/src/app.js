@@ -1,13 +1,14 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import dotenv from "dotenv";
 
+import env from "./config/env.js";
 import pool from "./config/db.js";
 
 // Middleware
+import requestId from "./middleware/requestId.middleware.js";
+import requestLogger from "./middleware/requestLogger.middleware.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware.js";
 import errorHandler from "./middleware/errorHandler.js";
 import notFound from "./middleware/notFound.middleware.js";
@@ -22,27 +23,31 @@ import orderRoutes from "./routes/order.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 
-dotenv.config();
-
 const app = express();
+
+// Request tracking
+app.use(requestId);
+app.use(requestLogger);
 
 // Security middleware
 app.disable("x-powered-by");
+app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
 app.use(helmet());
 
 // CORS configuration
+app.use((req, res, next) => {
+    res.vary("Origin");
+    next();
+});
+
 app.use(
     cors({
-        origin: process.env.CLIENT_URL,
+        origin: (origin, callback) => callback(null, origin === env.CLIENT_URL),
         credentials: true,
+        exposedHeaders: ["X-Request-ID"],
     })
 );
-
-// Request logging
-if (process.env.NODE_ENV === "development") {
-    app.use(morgan("dev"));
-}
 
 // Root route
 app.get("/", (req, res) => {
@@ -66,11 +71,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api", apiLimiter);
 
 // Body parser middleware
-app.use(
-    express.json({
-        limit: "1mb",
-    })
-);
+app.use(express.json({ limit: "1mb" }));
 
 app.use(
     express.urlencoded({
@@ -79,12 +80,12 @@ app.use(
     })
 );
 
-// Cookie parser
 app.use(cookieParser());
 
 // Database health check
 app.get("/api/health/db", async (req, res) => {
     try {
+
         await pool.query("SELECT 1");
 
         res.status(200).json({
@@ -93,15 +94,21 @@ app.get("/api/health/db", async (req, res) => {
         });
 
     } catch (error) {
-        console.error(
-            "Database health check failed:",
-            error.message
-        );
+
+        console.error(JSON.stringify({
+            timestamp: new Date().toISOString(),
+            level: "error",
+            event: "database_health_check_failed",
+            requestId: req.requestId,
+            errorCode: error.code,
+        }));
 
         res.status(503).json({
             success: false,
             message: "Database connection failed",
+            requestId: req.requestId,
         });
+
     }
 });
 

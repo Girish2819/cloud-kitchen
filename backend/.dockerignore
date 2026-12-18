@@ -1,0 +1,10 @@
+*
+!package.json
+!package-lock.json
+!src/
+!scripts/
+scripts/*
+!scripts/migrate.js
+!scripts/createAdmin.js
+**/.env
+**/.env.*

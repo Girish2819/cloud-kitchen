@@ -1,0 +1,23 @@
+x-production-api: &production-api
+  image: ${API_IMAGE:?Set API_IMAGE to the released API digest}
+  build: !reset null
+  environment:
+    NODE_ENV: production
+    CLIENT_URL: https://${DOMAIN:?Set DOMAIN to your public DNS name}
+
+services:
+  migrate:
+    <<: *production-api
+
+  api:
+    <<: *production-api
+
+  web:
+    image: ${WEB_IMAGE:?Set WEB_IMAGE to the released frontend digest}
+    build: !reset null
+    environment:
+      SITE_ADDRESS: ${DOMAIN:?Set DOMAIN to your public DNS name}
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

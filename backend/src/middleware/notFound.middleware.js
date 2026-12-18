@@ -6,6 +6,8 @@ export default function notFound(req, res) {
 
         message: "Route not found",
 
+        requestId: req.requestId,
+
     });
 
 }

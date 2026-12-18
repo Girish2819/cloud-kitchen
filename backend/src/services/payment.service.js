@@ -9,36 +9,11 @@ export async function getAdminPayments(filters = {}) {
 import * as orderModel from "../models/order.model.js";
 
 import AppError from "../utils/AppError.js";
+import withTransaction from "../utils/withTransaction.js";
 
 
 // 1. Database transaction helper
-const withTransaction = async (callback) => {
 
-    const client = await pool.connect();
-
-    try {
-
-        await client.query("BEGIN");
-
-        const result = await callback(client);
-
-        await client.query("COMMIT");
-
-        return result;
-
-    } catch (error) {
-
-        await client.query("ROLLBACK");
-
-        throw error;
-
-    } finally {
-
-        client.release();
-
-    }
-
-};
 
 
 // 2. Retrieve customer payment history

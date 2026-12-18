@@ -9,6 +9,7 @@ import * as cartModel from "../models/cart.model.js";
 import AppError from "../utils/AppError.js";
 import generateOrderNumber from "../utils/generateOrderNumber.js";
 import calculateOrderTotals from "../utils/calculateOrderTotals.js";
+import withTransaction from "../utils/withTransaction.js";
 
 
 // Allowed order status transitions
@@ -24,27 +25,6 @@ const STATUS_TRANSITIONS = {
 
 
 // Reusable database transaction
-const withTransaction = async (callback) => {
-    const client = await pool.connect();
-
-    try {
-        await client.query("BEGIN");
-
-        const result = await callback(client);
-
-        await client.query("COMMIT");
-
-        return result;
-
-    } catch (error) {
-        await client.query("ROLLBACK");
-
-        throw error;
-
-    } finally {
-        client.release();
-    }
-};
 
 
 // Retrieve complete order details

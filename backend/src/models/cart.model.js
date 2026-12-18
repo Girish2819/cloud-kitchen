@@ -1,15 +1,14 @@
 import pool from "../config/db.js";
+import withTransaction from "../utils/withTransaction.js";
 
-
+// Execute cart operations inside a transaction
 // Execute cart operations inside a transaction
 export const withCartTransaction = async (
     userId,
     callback
 ) => {
-    const client = await pool.connect();
 
-    try {
-        await client.query("BEGIN");
+    return withTransaction(async (client) => {
 
         // Lock user row to serialize cart operations
         await client.query(
@@ -22,21 +21,11 @@ export const withCartTransaction = async (
             [userId]
         );
 
-        const result = await callback(client);
+        return callback(client);
 
-        await client.query("COMMIT");
+    });
 
-        return result;
-
-    } catch (error) {
-        await client.query("ROLLBACK");
-        throw error;
-
-    } finally {
-        client.release();
-    }
 };
-
 
 // Find cart belonging to a customer
 export const findCartByUserId = async (

@@ -1,12 +1,12 @@
 import pool from "../config/db.js";
+import runTransaction from "../utils/withTransaction.js";
 
 
 // Execute address operations inside a transaction
+// Execute address operations inside a transaction
 const withTransaction = async (userId, callback) => {
-    const client = await pool.connect();
 
-    try {
-        await client.query("BEGIN");
+    return runTransaction(async (client) => {
 
         // Serialize address modifications for this user
         await client.query(
@@ -14,21 +14,11 @@ const withTransaction = async (userId, callback) => {
             [userId]
         );
 
-        const result = await callback(client);
+        return callback(client);
 
-        await client.query("COMMIT");
+    });
 
-        return result;
-
-    } catch (error) {
-        await client.query("ROLLBACK");
-        throw error;
-
-    } finally {
-        client.release();
-    }
 };
-
 
 // Get all addresses belonging to a user
 export const findAllAddresses = async (userId) => {
