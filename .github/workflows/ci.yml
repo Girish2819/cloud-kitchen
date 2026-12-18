@@ -41,7 +41,8 @@ jobs:
         run: bash .github/scripts/check-env-files.sh
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '24'
+          # Full-source coverage requires Node 24.23.0 or newer.
+          node-version: '24.24.0'
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci --no-audit

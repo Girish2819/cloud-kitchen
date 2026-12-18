@@ -71,7 +71,7 @@ npm audit --prefix backend
 npm audit --prefix frontend
 ```
 
-Both coverage commands write `coverage/lcov.info` in their respective application directories. The frontend command runs the checkout and order-transition scripts and collects source coverage from the Vitest component and route tests.
+Both coverage commands write `coverage/lcov.info` in their respective application directories. Backend coverage requires Node 24.23.0 or newer in the Node 24 series to include source files the tests never load. The frontend command runs the checkout and order-transition scripts and collects source coverage from the Vitest component and route tests.
 
 GitHub Actions runs these checks on branch pushes and pull requests and uploads both LCOV reports. Commit the environment examples and keep local environment files ignored. A first branch run uses its own PostgreSQL database and needs no application secrets from GitHub.
 
